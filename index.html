@@ -1,0 +1,460 @@
+<title>Porto Belly</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Karla:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: white wall, azulejo-blue ink only. The first screen is the explorer: a hand-drawn map with the doodle list beside it (stacked on phones, map first). Rules, tours and shop follow below. */
+:root {
+  --blue: #1e4da1;
+  --bg: #ffffff;
+  --ink: #1e4da1;
+  --muted: #46659f;
+  --tint: #e8eef8;
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%231e4da1' stroke-width='2'%3E%3Cpath d='M28 6C34 18 38 22 50 28C38 34 34 38 28 50C22 38 18 34 6 28C18 22 22 18 28 6Z'/%3E%3Ccircle cx='28' cy='28' r='5'/%3E%3Ccircle cx='0' cy='0' r='9'/%3E%3Ccircle cx='56' cy='0' r='9'/%3E%3Ccircle cx='0' cy='56' r='9'/%3E%3Ccircle cx='56' cy='56' r='9'/%3E%3Cpath d='M28 0V4M28 52V56M0 28H4M52 28H56'/%3E%3C/g%3E%3C/svg%3E");
+  --display: 'Caveat Brush', 'Comic Sans MS', cursive;
+  --body: 'Karla', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: #ffffff; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+.wrap { max-width: 1160px; margin-inline: auto; }
+a { color: var(--ink); }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+h2 { font-size: clamp(2rem, 6vw, 2.8rem); }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+
+/* top bar */
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding-block: 12px; }
+.logo { display: inline-flex; line-height: 0; }
+.logo img { width: clamp(96px, 26vw, 132px); height: auto; display: block; }
+.bar nav { display: flex; gap: 4px 20px; flex-wrap: wrap; }
+.bar nav a { color: var(--ink); font-weight: 700; text-decoration: none; font-size: .95rem; border-bottom: 3px solid transparent; }
+.bar nav a:hover { border-bottom-color: var(--ink); }
+
+/* buttons */
+.btn { font: 800 1rem var(--body); border: 3px solid var(--blue); background: var(--blue); color: #ffffff; padding: 11px 18px; border-radius: 12px; box-shadow: 3px 3px 0 var(--blue); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.btn.ghost { background: #ffffff; color: var(--blue); }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--blue); }
+
+/* slim intro */
+.intro { padding-block: 14px 4px; }
+.stamp { display: inline-block; font: 800 clamp(.85rem, 3.4vw, 1.1rem)/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; border: 3px dashed var(--blue); color: var(--blue); padding: 7px 14px; margin: 0; transform: rotate(-1.5deg); }
+.intro p.lead { font-size: 1.1rem; max-width: 36em; margin-top: 14px; }
+
+/* explorer */
+.explore { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-block: 18px 10px; scroll-margin-top: 8px; }
+.mapcol { order: -1; min-width: 0; }
+.listcol { min-width: 0; }
+@media (min-width: 860px) {
+  .explore { grid-template-columns: 392px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .mapcol { order: 0; position: sticky; top: 16px; }
+  .listcol { max-height: min(780px, calc(100vh - 32px)); overflow-y: auto; padding: 2px 10px 12px 2px; }
+}
+.listhead h2 { font-size: 2.2rem; }
+.sub { color: var(--muted); margin-top: 4px; font-size: .95rem; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-block: 14px 12px; }
+.chip { font: 700 .88rem var(--body); background: #ffffff; color: var(--blue); border: 2px solid var(--blue); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--blue); color: #ffffff; }
+.tools .btn { padding: 6px 14px; font-size: .9rem; box-shadow: 2px 2px 0 var(--blue); }
+.count { color: var(--muted); font-size: .88rem; margin-bottom: 12px; }
+
+.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; }
+@media (min-width: 600px) and (max-width: 859px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.grid li:nth-child(odd) .card { transform: rotate(-.6deg); }
+.grid li:nth-child(even) .card { transform: rotate(.6deg); }
+.card { display: flex; flex-direction: column; width: 100%; padding: 0; overflow: hidden; text-align: left; color: var(--blue); background: #ffffff; border: 3px solid var(--blue); border-radius: 14px; box-shadow: 4px 4px 0 var(--blue); cursor: pointer; font: inherit; transition: transform .15s ease, box-shadow .15s ease; }
+.card:hover, .card:focus-visible { transform: translate(-2px, -2px) rotate(0); box-shadow: 7px 7px 0 var(--blue); }
+.card .art { background: #ffffff; aspect-ratio: 4 / 5; }
+.card .art img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.card .meta { padding: 8px 10px 12px; display: flex; flex-direction: column; gap: 5px; border-top: 3px solid var(--blue); }
+.card .name { font-family: var(--display); font-size: 1.25rem; line-height: 1.05; }
+.tag { align-self: flex-start; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: var(--tint); color: var(--blue); border: 2px solid var(--blue); padding: 1px 8px; border-radius: 999px; }
+.card.pop { animation: pop .5s ease 2; }
+@keyframes pop { 50% { transform: scale(1.05) rotate(-2deg); box-shadow: 9px 9px 0 var(--blue); } }
+
+/* map */
+.mapbox { position: relative; aspect-ratio: 1000 / 720; border: 3px solid var(--blue); background: #ffffff; box-shadow: 6px 6px 0 var(--blue); overflow: hidden; }
+.mapbox svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lm { position: absolute; font: 800 9px/1.1 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--blue); background: rgba(255, 255, 255, .85); padding: 1px 3px; white-space: nowrap; transform: translate(8px, -50%); pointer-events: none; z-index: 1; }
+.lm::before { content: ""; position: absolute; left: -8px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--blue); }
+.lm.l { transform: translate(calc(-100% - 8px), -50%); }
+.lm.l::before { left: auto; right: -8px; }
+@media (min-width: 600px) { .lm { font-size: 11px; } }
+.north, .maplabel { position: absolute; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); background: rgba(255, 255, 255, .9); padding: 1px 5px; z-index: 1; }
+.north { right: 8px; top: 8px; }
+.maplabel { left: 8px; bottom: 8px; }
+.pin { position: absolute; width: 40px; height: 40px; padding: 2px; margin: 0; border-radius: 50%; background: #ffffff; border: 3px solid var(--blue); box-shadow: 2px 2px 0 var(--blue); cursor: pointer; z-index: 2; transform: translate(-50%, calc(-100% - 8px)); transform-origin: 50% 100%; transition: transform .15s ease; }
+@media (min-width: 600px) { .pin { width: 48px; height: 48px; } }
+.pin img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 50%; }
+.pin::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 10px; height: 10px; background: #ffffff; border-right: 3px solid var(--blue); border-bottom: 3px solid var(--blue); transform: translateX(-50%) rotate(45deg); }
+.pin.draft { border-style: dashed; }
+.pin.on, .pin:hover, .pin:focus-visible { transform: translate(-50%, calc(-100% - 8px)) scale(1.2); z-index: 4; box-shadow: 4px 4px 0 var(--blue); }
+@media (prefers-reduced-motion: reduce) { .card, .card.pop, .pin { animation: none; transition: none; } }
+
+/* dialog */
+dialog { width: min(520px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 0; border: 3px solid var(--blue); border-radius: 16px; background: #ffffff; color: var(--blue); box-shadow: 8px 8px 0 var(--blue); overflow: auto; }
+dialog::backdrop { background: rgba(15, 47, 112, .65); }
+.sheet { display: grid; gap: 14px; padding: 16px; }
+.sheet .pic { background: #ffffff; border: 3px solid var(--blue); border-radius: 10px; }
+.sheet .pic img { display: block; width: 100%; max-height: 52vh; object-fit: contain; }
+.sheet h3 { font-size: 2rem; }
+.row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.pill { font-size: .8rem; font-weight: 700; background: var(--tint); color: var(--blue); border: 2px solid var(--blue); border-radius: 999px; padding: 2px 10px; }
+.draft { border: 2px dashed var(--blue); border-radius: 10px; padding: 10px 12px; color: var(--muted); font-size: .95rem; }
+.draft strong { letter-spacing: .08em; text-transform: uppercase; font-size: .72rem; display: block; margin-bottom: 2px; color: var(--blue); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .92rem; color: var(--muted); }
+.checks li::before { content: "\25CB"; margin-right: 8px; color: var(--blue); }
+.sheet .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* sections below */
+.section { padding-block: 40px 8px; scroll-margin-top: 8px; }
+.rules { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); counter-reset: r; }
+@media (min-width: 720px) { .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rules li { counter-increment: r; background: #ffffff; border: 3px solid var(--blue); border-radius: 14px; padding: 14px 16px 14px 62px; position: relative; box-shadow: 4px 4px 0 var(--blue); }
+.rules li::before { content: counter(r); position: absolute; left: 14px; top: 12px; width: 36px; height: 36px; border-radius: 50%; background: var(--blue); color: #ffffff; display: grid; place-items: center; font-family: var(--display); font-size: 1.3rem; }
+.rules b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.3rem; }
+.rules span { color: var(--muted); font-size: .95rem; }
+.why { margin-top: 22px; background: var(--tint); border: 3px solid var(--blue); border-left-width: 12px; padding: 14px 16px; border-radius: 4px; max-width: 46em; }
+
+.routes { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); margin-top: 18px; }
+@media (min-width: 820px) { .routes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.route { background: #ffffff; border: 3px solid var(--blue); border-radius: 14px; padding: 16px; box-shadow: 4px 4px 0 var(--blue); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.route h3 { font-size: 1.6rem; }
+.route .row .pill:first-child { background: var(--blue); color: #ffffff; }
+.route ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; font-size: .95rem; }
+.route ol li::marker { color: var(--blue); font-weight: 800; }
+.route .doodle { color: var(--muted); font-size: .92rem; border-top: 2px dashed var(--blue); padding-top: 10px; margin-top: auto; }
+.note { margin-top: 18px; color: var(--muted); font-size: .92rem; }
+
+.shop { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; max-width: 760px; }
+.item { background: #ffffff; border: 3px solid var(--blue); border-radius: 12px; overflow: hidden; box-shadow: 3px 3px 0 var(--blue); }
+.item .art { background: #ffffff; aspect-ratio: 1; display: grid; place-items: center; padding: 6px; }
+.item img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.item p { padding: 8px 10px 10px; font-weight: 700; font-size: .85rem; line-height: 1.25; border-top: 3px solid var(--blue); }
+.item p small { display: block; color: var(--muted); font-weight: 500; }
+
+footer { margin-top: 48px; border-top: 3px solid var(--blue); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; color: var(--muted); font-size: .92rem; padding-block: 20px 8px; }
+footer img { width: 128px; height: auto; display: block; }
+footer .links { display: flex; gap: 16px; flex-wrap: wrap; }
+</style>
+
+<div class="wrap">
+  <header class="bar">
+    <a class="logo" href="#top" aria-label="Porto Belly, back to top"><img src="img/logo.webp" alt="Porto Belly logo" width="520" height="520"></a>
+    <nav aria-label="Sections">
+      <a href="#guide">Map</a>
+      <a href="#rules">Rules</a>
+      <a href="#tours">Tours</a>
+      <a href="#shop">Shop</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="intro">
+      <h1 class="stamp">Anti-tourist-trap-map</h1>
+      <p class="lead">Porto restaurants where locals actually eat. No photo menus, no touts, no inflated stars.</p>
+    </section>
+
+    <section class="explore" id="guide" aria-label="Map and restaurant list">
+      <div class="listcol">
+        <div class="listhead">
+          <h2>Pick a doodle</h2>
+          <p class="sub">Tap a drawing or a pin to see my take.</p>
+        </div>
+        <div class="tools" id="filters" role="group" aria-label="Filter by food type"></div>
+        <p class="count" id="count" aria-live="polite"></p>
+        <ul class="grid" id="grid"></ul>
+      </div>
+      <div class="mapcol">
+        <div class="mapbox" id="mapbox">
+          <svg id="mapsvg" viewBox="0 0 1000 720" role="img" aria-label="Illustrated map of Porto with the Douro river and the coast"></svg>
+          <div id="landmarks"></div>
+          <div id="pins"></div>
+          <span class="north">N &#8593;</span>
+          <span class="maplabel">Illustrated map, not to scale</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="rules">
+      <h2>The Belly Rules</h2>
+      <p class="sub">A place only goes on the map if it passes. Stars and review counts are not on this list.</p>
+      <ol class="rules">
+        <li><b>Locals in the room</b><span>If the room is mostly speaking Portuguese, that is a good sign.</span></li>
+        <li><b>Short menu, done well</b><span>A kitchen that does a few things properly beats one that does everything.</span></li>
+        <li><b>No touts, no photo menus</b><span>If someone has to wave you in from the pavement, keep walking.</span></li>
+        <li><b>Fair price for the plate</b><span>Good Porto food does not need tourist pricing.</span></li>
+        <li><b>I pay my own bill</b><span>No free meals and no paid spots on the main map.</span></li>
+      </ol>
+      <div class="why">
+        <p><b>Why not just trust the stars?</b> A 4.8 on Google Maps can mean a great kitchen. It can also mean a street full of visitors, a waiter asking for a review at the till, or a place that is easy to like once. Porto Belly picks by a different set of rules.</p>
+      </div>
+    </section>
+
+    <section class="section" id="tours">
+      <h2>Food-art tours</h2>
+      <p class="sub">Small groups, real places, and a sketchbook. You eat, you draw what you ate, and you leave with your own mini food map.</p>
+      <div class="routes">
+        <article class="route">
+          <h3>The Classic Bites Walk</h3>
+          <div class="row"><span class="pill">About 3 h</span><span class="pill">Central Porto</span></div>
+          <ol>
+            <li>Mercado do Bolhão: sketch the stalls</li>
+            <li>Confeitaria do Bolhão: pastry stop</li>
+            <li>Manteigaria: a pastel de nata, drawn as a character</li>
+            <li>A francesinha stop: draw it as a monster</li>
+            <li>Ribeira waterfront: group drawing and a drink</li>
+          </ol>
+          <p class="doodle">Draw: your own pastel de nata character.</p>
+        </article>
+        <article class="route">
+          <h3>Sandwich &amp; Sweet Crawl</h3>
+          <div class="row"><span class="pill">About 2.5 h</span><span class="pill">Baixa</span></div>
+          <ol>
+            <li>Casa Guedes: the famous pork sandwich</li>
+            <li>Gazela: a cachorrinho, Porto's mini hot dog</li>
+            <li>A bakery or café for dessert</li>
+            <li>Final vote: whose doodle is best?</li>
+          </ol>
+          <p class="doodle">Draw: a sandwich with a personality, like Conga.</p>
+        </article>
+        <article class="route">
+          <h3>Matosinhos Seafood &amp; Sketch</h3>
+          <div class="row"><span class="pill">About 3.5 h</span><span class="pill">Matosinhos</span></div>
+          <ol>
+            <li>Mercado de Matosinhos: fish market doodling</li>
+            <li>A seafront grill: sardines or grilled fish</li>
+            <li>Sunset sketch on the beach</li>
+          </ol>
+          <p class="doodle">Draw: a grilled fish as a sea creature.</p>
+        </article>
+      </div>
+      <p class="note">Draft routes. Stops, prices and dates get filled in once you pick your own favourites.</p>
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px">
+        <a class="btn" href="https://www.instagram.com/porto.belly/" target="_blank" rel="noopener">Ask about a tour on Instagram</a>
+      </div>
+    </section>
+
+    <section class="section" id="shop">
+      <h2>Shop</h2>
+      <p class="sub">Doodles you can take home. Coming soon.</p>
+      <div class="shop">
+        <div class="item"><div class="art"><img src="img/conga.webp" alt="Conga drawing" loading="lazy"></div><p>Conga sticker<small>Coming soon</small></p></div>
+        <div class="item"><div class="art"><img src="img/golfinho.webp" alt="O Golfinho drawing" loading="lazy"></div><p>O Golfinho print<small>Coming soon</small></p></div>
+        <div class="item"><div class="art"><img src="img/gelataria.webp" alt="Gelataria Portuense drawing" loading="lazy"></div><p>Ice cream postcard<small>Coming soon</small></p></div>
+      </div>
+    </section>
+
+    <footer>
+      <img src="img/logo.webp" alt="Porto Belly logo" width="520" height="520" loading="lazy">
+      <span>Independent guide. Drawn and eaten in Porto.</span>
+      <span class="links">
+        <a href="https://www.instagram.com/porto.belly/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://mindtrip.ai/inspiration/ultimate-illustrated-porto-food-guide/in-KIbivlxk" target="_blank" rel="noopener">Mindtrip guide</a>
+      </span>
+    </footer>
+  </main>
+</div>
+
+<dialog id="sheet" aria-label="Restaurant details"></dialog>
+
+<script>
+/* ---- EDIT HERE: one entry per drawing. ----
+   lat/lng: the real coordinates (right-click the place in Google Maps and copy them).
+   placed: set to true once lat/lng are real. Until then the pin is dashed and is only a placeholder. */
+var PLACES = [
+  { id: 'conga',    name: 'Conga',               img: 'img/conga.webp',          tag: 'Sandwich', dish: 'Pork sandwich, beer and fries',    area: '', price: '', verdict: '', q: 'Conga Porto',                lat: 41.1515, lng: -8.6090, placed: false },
+  { id: 'golfinho', name: 'O Golfinho',          img: 'img/golfinho.webp',       tag: 'Sandwich', dish: 'Sandwich with a fried egg on top', area: '', price: '', verdict: '', q: 'O Golfinho Porto',           lat: 41.1580, lng: -8.6400, placed: false },
+  { id: 'holy',     name: 'Holy Sandwich Shop',  img: 'img/holy-sandwich.webp',  tag: 'Sandwich', dish: 'Burger',                           area: '', price: '', verdict: '', q: 'Holy Sandwich Shop Porto',   lat: 41.1490, lng: -8.6230, placed: false },
+  { id: 'goela',    name: 'Goela',               img: 'img/goela.webp',          tag: 'Plates',   dish: 'Plate with egg and tomato',        area: '', price: '', verdict: '', q: 'Goela Porto',                lat: 41.1555, lng: -8.6200, placed: false },
+  { id: 'sabores',  name: 'Sabores & Açores',    img: 'img/sabores-acores.webp', tag: 'Azorean',  dish: 'Azorean specialty',                area: '', price: '', verdict: '', q: 'Sabores e Açores Porto',     lat: 41.1650, lng: -8.6120, placed: false },
+  { id: 'gelataria',name: 'Gelataria Portuense', img: 'img/gelataria.webp',      tag: 'Sweet',    dish: 'Ice cream, since 1927',            area: '', price: '', verdict: '', q: 'Gelataria Portuense Porto',  lat: 41.1445, lng: -8.6040, placed: false }
+];
+var RULES = ['Locals in the room', 'Short menu, done well', 'No touts or photo menus', 'Fair price for the plate', 'I paid my own bill'];
+
+/* Map drawing. Approximate geography, drawn by hand: the Douro, the coast and a few landmarks. */
+var BBOX = { lonMin: -8.690, lonMax: -8.590, latMin: 41.128, latMax: 41.182 };
+var RIVER = [[41.1430,-8.5650],[41.1410,-8.5800],[41.1405,-8.5920],[41.1412,-8.6008],[41.1397,-8.6094],[41.1415,-8.6190],[41.1450,-8.6280],[41.1478,-8.6342],[41.1478,-8.6450],[41.1490,-8.6560],[41.1475,-8.6680],[41.1460,-8.6765],[41.1450,-8.6900]];
+var COAST = [[41.190,-8.7040],[41.182,-8.7010],[41.170,-8.6960],[41.158,-8.6900],[41.150,-8.6835],[41.146,-8.6795],[41.138,-8.6725],[41.125,-8.6650]];
+var BRIDGES = [[41.1397,-8.6094],[41.1478,-8.6342]];
+var LANDMARKS = [
+  { n: 'Dom Luís I Bridge', lat: 41.1397, lng: -8.6094, l: false },
+  { n: 'Clérigos',          lat: 41.1458, lng: -8.6139, l: true },
+  { n: 'Bolhão',            lat: 41.1494, lng: -8.6074, l: false },
+  { n: 'Gaia',              lat: 41.1325, lng: -8.6150, l: false },
+  { n: 'Arrábida Bridge',   lat: 41.1478, lng: -8.6342, l: true },
+  { n: 'Casa da Música',    lat: 41.1587, lng: -8.6307, l: false },
+  { n: 'Foz',               lat: 41.1525, lng: -8.6745, l: false }
+];
+
+var grid = document.getElementById('grid');
+var filtersEl = document.getElementById('filters');
+var countEl = document.getElementById('count');
+var sheet = document.getElementById('sheet');
+var pinsEl = document.getElementById('pins');
+var active = 'All';
+var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function visible() { return PLACES.filter(function (p) { return active === 'All' || p.tag === active; }); }
+function pct(lat, lng) {
+  return { x: (lng - BBOX.lonMin) / (BBOX.lonMax - BBOX.lonMin) * 100, y: (BBOX.latMax - lat) / (BBOX.latMax - BBOX.latMin) * 100 };
+}
+function pt(a) { var p = pct(a[0], a[1]); return [p.x * 10, p.y * 7.2]; }
+
+function smooth(points) {
+  var q = points.map(pt), d = 'M' + q[0][0].toFixed(1) + ' ' + q[0][1].toFixed(1);
+  for (var i = 1; i < q.length - 1; i++) {
+    var mx = (q[i][0] + q[i + 1][0]) / 2, my = (q[i][1] + q[i + 1][1]) / 2;
+    d += ' Q' + q[i][0].toFixed(1) + ' ' + q[i][1].toFixed(1) + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1);
+  }
+  var last = q[q.length - 1];
+  return d + ' L' + last[0].toFixed(1) + ' ' + last[1].toFixed(1);
+}
+
+function drawMap() {
+  var svg = document.getElementById('mapsvg');
+  var ocean = COAST.map(function (a) { return pt(a).join(','); });
+  ocean.push(pt([BBOX.latMin - 0.02, BBOX.lonMin - 0.04]).join(','), pt([BBOX.latMax + 0.02, BBOX.lonMin - 0.04]).join(','));
+  var coastLine = 'M' + COAST.map(function (a) { return pt(a).join(' '); }).join(' L');
+  var river = smooth(RIVER);
+  var bridges = BRIDGES.map(function (b) {
+    var p = pt(b);
+    return '<path d="M' + p[0].toFixed(1) + ' ' + (p[1] - 34).toFixed(1) + ' V' + (p[1] + 34).toFixed(1) + '" stroke="#ffffff" stroke-width="10" fill="none"/>' +
+           '<path d="M' + p[0].toFixed(1) + ' ' + (p[1] - 34).toFixed(1) + ' V' + (p[1] + 34).toFixed(1) + '" stroke="#1e4da1" stroke-width="4" fill="none"/>' +
+           '<path d="M' + (p[0] - 7).toFixed(1) + ' ' + (p[1] - 34).toFixed(1) + ' h14 M' + (p[0] - 7).toFixed(1) + ' ' + (p[1] + 34).toFixed(1) + ' h14" stroke="#1e4da1" stroke-width="4" fill="none"/>';
+  }).join('');
+  svg.innerHTML =
+    '<defs>' +
+    '<pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="12" height="12" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="12" stroke="#1e4da1" stroke-width="1.6" opacity=".5"/></pattern>' +
+    '<pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="#ffffff"/><circle cx="13" cy="13" r="1.4" fill="#1e4da1" opacity=".22"/></pattern>' +
+    '</defs>' +
+    '<rect width="1000" height="720" fill="url(#dots)"/>' +
+    '<path d="' + river + '" stroke="#1e4da1" stroke-width="46" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="' + river + '" stroke="url(#hatch)" stroke-width="38" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<polygon points="' + ocean.join(' ') + '" fill="url(#hatch)"/>' +
+    '<path d="' + coastLine + '" stroke="#1e4da1" stroke-width="4" fill="none" stroke-linejoin="round"/>' +
+    bridges;
+  document.getElementById('landmarks').innerHTML = LANDMARKS.map(function (m) {
+    var p = pct(m.lat, m.lng);
+    return '<span class="lm' + (m.l ? ' l' : '') + '" style="left:' + p.x.toFixed(2) + '%;top:' + p.y.toFixed(2) + '%">' + esc(m.n) + '</span>';
+  }).join('');
+}
+
+function renderPins(list) {
+  pinsEl.innerHTML = '';
+  list.forEach(function (p) {
+    if (typeof p.lat !== 'number') return;
+    var pos = pct(p.lat, p.lng);
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'pin' + (p.placed ? '' : ' draft'); b.id = 'pin-' + p.id;
+    b.style.left = pos.x.toFixed(2) + '%'; b.style.top = pos.y.toFixed(2) + '%';
+    b.setAttribute('aria-label', p.name);
+    b.innerHTML = '<img src="' + p.img + '" alt="">';
+    b.addEventListener('click', function () { openSheet(p.id); });
+    pinsEl.appendChild(b);
+  });
+}
+function setOn(id, on) {
+  var el = document.getElementById('pin-' + id);
+  if (el) el.classList.toggle('on', on);
+}
+
+function renderFilters() {
+  var tags = ['All'];
+  PLACES.forEach(function (p) { if (tags.indexOf(p.tag) < 0) tags.push(p.tag); });
+  filtersEl.innerHTML = '';
+  tags.forEach(function (t) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = t;
+    b.setAttribute('aria-pressed', String(t === active));
+    b.addEventListener('click', function () { active = t; renderFilters(); renderGrid(); });
+    filtersEl.appendChild(b);
+  });
+  var s = document.createElement('button');
+  s.type = 'button'; s.className = 'btn'; s.textContent = 'Surprise me';
+  s.addEventListener('click', surprise);
+  filtersEl.appendChild(s);
+}
+
+function renderGrid() {
+  var list = visible();
+  grid.innerHTML = '';
+  list.forEach(function (p) {
+    var li = document.createElement('li');
+    li.innerHTML = '<button type="button" class="card" id="card-' + p.id + '" data-id="' + p.id + '">' +
+      '<span class="art"><img src="' + p.img + '" alt="Drawing for ' + esc(p.name) + '" loading="lazy"></span>' +
+      '<span class="meta"><span class="name">' + esc(p.name) + '</span><span class="tag">' + esc(p.tag) + '</span></span></button>';
+    var card = li.firstChild;
+    card.addEventListener('click', function () { openSheet(p.id); });
+    card.addEventListener('mouseenter', function () { setOn(p.id, true); });
+    card.addEventListener('mouseleave', function () { setOn(p.id, false); });
+    card.addEventListener('focus', function () { setOn(p.id, true); });
+    card.addEventListener('blur', function () { setOn(p.id, false); });
+    grid.appendChild(li);
+  });
+  renderPins(list);
+  countEl.textContent = list.length + (list.length === 1 ? ' place' : ' places') + (active === 'All' ? ' so far' : ' in ' + active);
+}
+
+function openSheet(id) {
+  var p = PLACES.filter(function (x) { return x.id === id; })[0];
+  if (!p) return;
+  var maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.q);
+  var pills = '<span class="tag">' + esc(p.tag) + '</span>';
+  if (p.area) pills += '<span class="pill">' + esc(p.area) + '</span>';
+  if (p.price) pills += '<span class="pill">' + esc(p.price) + '</span>';
+  var notes = [];
+  if (!p.verdict) notes.push('The one-line Porto Belly verdict goes here, plus the area and price.');
+  if (!p.placed) notes.push('The pin on the map is a placeholder until the address is added.');
+  var verdict = p.verdict ? '<p>' + esc(p.verdict) + '</p>' : '';
+  var draft = notes.length ? '<div class="draft"><strong>Draft entry</strong>' + notes.map(esc).join('<br>') + '</div>' : '';
+  var checks = RULES.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('');
+  sheet.innerHTML = '<div class="sheet">' +
+    '<div class="pic"><img src="' + p.img + '" alt="Drawing for ' + esc(p.name) + '"></div>' +
+    '<h3>' + esc(p.name) + '</h3>' +
+    '<div class="row">' + pills + '</div>' +
+    '<p>' + esc(p.dish) + '</p>' + verdict + draft +
+    '<ul class="checks" aria-label="Belly Rules checks">' + checks + '</ul>' +
+    '<div class="actions"><a class="btn" href="' + maps + '" target="_blank" rel="noopener">Open in Google Maps</a>' +
+    '<button type="button" class="btn ghost" data-act="another">Another one</button>' +
+    '<button type="button" class="btn ghost" data-act="close">Close</button></div></div>';
+  PLACES.forEach(function (x) { setOn(x.id, x.id === id); });
+  if (!sheet.open) sheet.showModal();
+}
+
+function surprise() {
+  var list = visible();
+  if (!list.length) list = PLACES;
+  var pick = list[Math.floor(Math.random() * list.length)];
+  if (sheet.open) { openSheet(pick.id); return; }
+  var card = document.getElementById('card-' + pick.id);
+  if (!card) { active = 'All'; renderFilters(); renderGrid(); card = document.getElementById('card-' + pick.id); }
+  if (card) {
+    card.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    card.classList.add('pop'); setOn(pick.id, true);
+    setTimeout(function () { card.classList.remove('pop'); openSheet(pick.id); }, reduce ? 0 : 700);
+  } else { openSheet(pick.id); }
+}
+
+sheet.addEventListener('click', function (e) {
+  if (e.target === sheet) { sheet.close(); return; }
+  var a = e.target.getAttribute && e.target.getAttribute('data-act');
+  if (a === 'close') sheet.close();
+  if (a === 'another') surprise();
+});
+sheet.addEventListener('close', function () { PLACES.forEach(function (x) { setOn(x.id, false); }); });
+
+drawMap();
+renderFilters();
+renderGrid();
+</script>
